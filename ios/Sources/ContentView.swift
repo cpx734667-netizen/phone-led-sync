@@ -28,6 +28,7 @@ struct ContentView: View {
     @ObservedObject var model: AppModel
     @FocusState private var focused: Field?
     @State private var showScanner = false
+    @Environment(\.scenePhase) private var scenePhase
 
     enum Field { case host, port, id, name }
 
@@ -45,6 +46,14 @@ struct ContentView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
             }
+
+            // 主控一键熄屏：纯黑遮罩，点一下临时点亮 8 秒
+            if model.screenBlack && !model.peeking {
+                Color.black
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture { model.peekScreen() }
+            }
         }
         .sheet(isPresented: $showScanner) {
             QRScannerView { code in
@@ -53,6 +62,9 @@ struct ContentView: View {
             .ignoresSafeArea()
         }
         .onTapGesture { focused = nil }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { model.reapplyScreenDim() }
+        }
         .onAppear {
             // 调试用：模拟器里没法点按钮，用启动参数直接连
             if ProcessInfo.processInfo.arguments.contains("-autoConnect") && !model.host.isEmpty {

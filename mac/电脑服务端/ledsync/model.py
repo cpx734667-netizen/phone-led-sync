@@ -198,6 +198,8 @@ class Config:
         self.presets: dict[str, dict] = {}
         # ---- 帧序列：运行模式 + 图案包 + 剧本（与上面两套完全独立） ----
         self.mode = "beat"                      # "beat" | "frame"
+        # 从机屏幕状态："awake" 正常显示 / "black" 熄屏防烧屏（只黑屏，不影响手电筒）
+        self.screen = "awake"
         self.packs: dict[str, dict] = {}        # packId -> {name, updatedAt, frames:[Frame]}
         self.current_pack = ""
         self.sequences: dict[str, dict] = {}    # seqId -> {name, pack, updatedAt, steps:[...]}
@@ -216,6 +218,7 @@ class Config:
             "matrixPresets": [{"rows": r, "cols": c} for r, c in MATRIX_PRESETS],
             "effects": fx.catalog(),
             "mode": self.mode,
+            "screen": self.screen,
             "framePacks": [{"id": pid, "name": p.get("name") or pid,
                             "frames": len(p.get("frames") or [])}
                            for pid, p in self.packs.items()],
@@ -433,6 +436,7 @@ class Store:
             cfg.seed = int(data.get("seed", 7))
             cfg.devices = data.get("devices") or {}
             cfg.mode = data.get("mode") if data.get("mode") in MODES else "beat"
+            cfg.screen = "black" if data.get("screen") == "black" else "awake"
         except FileNotFoundError:
             pass
         except Exception as e:      # 配置损坏不影响启动

@@ -26,6 +26,8 @@ final class AppModel: ObservableObject {
     @Published var effectName = ""
     @Published var bpm: Double = 0
     @Published var preview = false
+    @Published var screenBlack = false        // 主控下发的熄屏（防烧屏）
+    @Published var peeking = false            // 临时点亮查看
 
     @Published var pending = 0
     @Published var fired = 0
@@ -42,7 +44,7 @@ final class AppModel: ObservableObject {
     @Published var deviceId: String = "A01"
     @Published var deviceName: String = ""
 
-    static let version = "1.0.0"
+    static let version = "1.1.0"
 
     private let torch = Torch()
     private var scheduler: FlashScheduler?
@@ -59,6 +61,7 @@ final class AppModel: ObservableObject {
     private var lastRecv = Date()
     private var generation = 0
     private var helloCache: [String: Any] = [:]
+    private var savedBrightness: CGFloat?
 
     private let defaults = UserDefaults.standard
 
@@ -318,6 +321,9 @@ final class AppModel: ObservableObject {
         case "plan":
             onPlan(msg)
 
+        case "screen":
+            setScreenBlack((msg["mode"] as? String) == "black")
+
         case "stop":
             scheduler?.clear()
             performanceRunning = false
@@ -399,9 +405,47 @@ final class AppModel: ObservableObject {
         if let flash = cfg["flash"] as? [String: Any] {
             previewMode = flash["preview"] as? Bool ?? previewMode
         }
+        if let screen = cfg["screen"] as? String {
+            setScreenBlack(screen == "black")
+        }
         preview = previewMode
         running = performanceRunning
         scheduler?.setMute(previewMode)
+    }
+
+    // MARK: - 熄屏防烧屏
+
+    /// 主控一键熄屏：铺黑 + 屏幕亮度归零。手电筒和连接完全不受影响。
+    func setScreenBlack(_ on: Bool) {
+        guard screenBlack != on else { return }
+        screenBlack = on
+        peeking = false
+        if on {
+            if savedBrightness == nil { savedBrightness = UIScreen.main.brightness }
+            UIScreen.main.brightness = 0
+            log("主控要求熄屏（防烧屏），点一下屏幕可临时查看")
+        } else {
+            UIScreen.main.brightness = savedBrightness ?? 0.5
+            savedBrightness = nil
+            log("主控要求恢复显示")
+        }
+    }
+
+    /// 黑屏时点一下：临时点亮 8 秒看状态，然后自动熄回。
+    func peekScreen() {
+        guard screenBlack, !peeking else { return }
+        peeking = true
+        UIScreen.main.brightness = savedBrightness ?? 0.5
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+            guard let self = self, self.screenBlack, self.peeking else { return }
+            self.peeking = false
+            UIScreen.main.brightness = 0
+        }
+    }
+
+    /// 从后台回来时重新压亮度（系统可能已经把亮度改掉）。
+    func reapplyScreenDim() {
+        if screenBlack && !peeking { UIScreen.main.brightness = 0 }
     }
 
     // MARK: - 日志

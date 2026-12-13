@@ -17,7 +17,7 @@ from .frames import FramePlayer, total_of
 from .model import MODES, BadRequest, Config, Store
 from .ws import Connection, WsClosed, serve_static, upgrade
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 HORIZON_MS = 6000          # 每次向手机下发多远的计划
 TICK_MS = 120              # 排程循环周期
@@ -610,6 +610,7 @@ class LedServer:
             "effect": {"type": cfg.effect.type,
                        "name": fx.EFFECT_MAP.get(cfg.effect.type, {}).get("name", cfg.effect.type)},
             "matrix": {"rows": cfg.matrix.rows, "cols": cfg.matrix.cols},
+            "screen": cfg.screen,
         }
 
     async def _status(self, conn: Connection, msg: dict) -> None:
@@ -735,6 +736,13 @@ class LedServer:
             self.planner.stop()
             await self._send_all_slaves({"type": "stop", "at": now_ms()})
             self.log("急停：全部闪光关闭")
+        elif action == "screen.mode":
+            mode = str(p.get("mode") or "")
+            if mode not in ("awake", "black"):
+                raise BadRequest("屏幕模式只能是 awake 或 black")
+            cfg.screen = mode
+            await self._send_all_slaves({"type": "screen", "mode": mode})
+            self.log("从机屏幕 · " + ("熄屏防烧屏" if mode == "black" else "恢复显示"))
         # ---------------- 模式与帧序列 ----------------
         elif action == "mode.set":
             mode = str(p.get("mode") or "")

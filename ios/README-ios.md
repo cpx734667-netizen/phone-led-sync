@@ -14,8 +14,8 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `dist/闪灯从机-iOS-v1.0.0.ipa` | **未签名的 ipa**，用 Sideloadly / AltStore 之类工具用自己的 Apple ID 重签安装 |
-| `build/闪灯从机-iOS-v1.0.0.ipa` | 同上（构建产物） |
+| `dist/闪灯从机-iOS-v1.1.0.ipa` | **未签名的 ipa**，用 Sideloadly / AltStore 之类工具用自己的 Apple ID 重签安装 |
+| `build/闪灯从机-iOS-v1.1.0.ipa` | 同上（构建产物） |
 | `Sources/` | 全部 Swift 源码（约 1400 行，无第三方依赖） |
 | `Resources/Info.plist` | 权限、后台音频、ATS 等配置 |
 | `build.sh` | 一条命令编译模拟器版 / 真机版并打包 ipa |
@@ -28,7 +28,7 @@ ipa 没有苹果开发者签名（这台机器没有开发者证书），需要�
 ### A. Sideloadly（Windows / macOS 都有，最省事）
 
 1. 下载 <https://sideloadly.io>，iPhone 插数据线连电脑；
-2. 把 `闪灯从机-iOS-v1.0.0.ipa` 拖进窗口，填自己的 Apple ID；
+2. 把 `闪灯从机-iOS-v1.1.0.ipa` 拖进窗口，填自己的 Apple ID；
 3. 点 Start，等它重签并安装；
 4. iPhone 上：设置 → 通用 → VPN与设备管理 → 信任你的开发者证书；
 5. 免费 Apple ID 签的 App **7 天过期**，过期后重新点一次 Start 即可（不用卸载）。
@@ -70,6 +70,14 @@ cd build && rm -f Payload && mkdir Payload && cp -R device/LedSlave.app Payload/
 | 亮度档位 | iOS 的 torch 是连续亮度，App 对服务端上报「100 档」，主控上的亮度滑块照常可用 |
 | 发热 | 长时间高频闪（>4 拍/秒）手机会热，和安卓一样，属于硬件限制 |
 | 型号上报 | 形如 `Apple iPhone15,2`，只用于面板显示，不影响功能 |
+
+## 熄屏防烧屏
+
+主控面板「全局控制 → 全部熄屏（防烧屏）」一键下发后，iPhone 会：铺纯黑遮罩 + 屏幕亮度归零，
+**连接、校时、手电筒全部照常**。点一下屏幕可临时点亮 8 秒，之后自动熄回。
+模式存在服务端，重连或新接入的设备会自动跟上。
+
+iPhone 上这个功能的实际意义：OLED 长时间显示同一界面会留残影，熄屏后像素基本不发光。
 
 ## 和安卓版的行为对应
 

@@ -34,8 +34,8 @@ iPhone 从机（iOS 27 模拟器，同一份源码编出来的包）：
 
 | 文件 | 给谁用 |
 | --- | --- |
-| `phone-led-sync-mac-v1.0.0.zip` | Mac 总控端，解压后双击「手机LED总控.app」或 `启动服务端.command` |
-| `LedSlave-iOS-v1.0.0.ipa` | iPhone 从机，需用 Sideloadly 等工具自己的 Apple ID 重签（见下） |
+| `phone-led-sync-mac-v1.1.0.zip` | Mac 总控端，解压后双击「手机LED总控.app」或 `启动服务端.command` |
+| `LedSlave-iOS-v1.1.0.ipa` | iPhone 从机，需用 Sideloadly 等工具自己的 Apple ID 重签（见下） |
 
 ## 仓库内容
 
@@ -67,7 +67,7 @@ python3 main.py --port 8765
 
 ### 2. iPhone
 
-`LedSlave-iOS-v1.0.0.ipa`（在 [Releases](https://github.com/cpx734667-netizen/phone-led-sync/releases) 或 `ios/dist/`）是**未签名**的包，用你自己的 Apple ID 重签后安装：
+`LedSlave-iOS-v1.1.0.ipa`（在 [Releases](https://github.com/cpx734667-netizen/phone-led-sync/releases) 或 `ios/dist/`）是**未签名**的包，用你自己的 Apple ID 重签后安装：
 
 1. 电脑装 [Sideloadly](https://sideloadly.io)，iPhone 插线并信任电脑；
 2. 把 ipa 拖进去，填 Apple ID，点 Start；
@@ -80,6 +80,18 @@ python3 main.py --port 8765
 
 在主控面板上把这台手机拖进矩阵格子，设 BPM、选效果，点「开始」。
 **只有绑进矩阵的设备才闪**，连上但没绑格子的设备一拍都不亮。
+
+长时间挂机时，点面板右侧「全局控制 → **全部熄屏（防烧屏）**」：
+所有手机铺黑屏、亮度归零，**连接和手电筒照常工作**，OLED 不会留下残影；
+再点一次恢复，手机端点屏幕可临时点亮 8 秒。
+
+## 熄屏防烧屏
+
+手机当灯挂一晚上，屏幕一直亮着同一个界面，OLED 会留残影。面板上一键「全部熄屏」：
+
+- 从机立刻黑屏 + 亮度归零，连接、校时、手电筒全部照常；
+- 状态存在服务端，断线重连或新接入的手机自动跟上；
+- 手机端点屏幕可临时点亮 8 秒查看编号，随后自动熄回。
 
 ## 设计上的两条硬规矩
 

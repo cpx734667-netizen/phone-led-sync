@@ -141,6 +141,7 @@ button { cursor: pointer; }
 .btn-primary small { color: rgba(6, 35, 26, 0.6); }
 .btn-ghost { background: var(--card-2); border-color: var(--line); color: #cfd6e6; }
 .btn-ghost:hover { border-color: #354052; }
+.btn.is-on { background: rgba(56, 245, 176, 0.14); border-color: rgba(56, 245, 176, 0.45); color: #7cf5c6; }
 .btn-danger { background: rgba(255, 77, 94, 0.13); border-color: rgba(255, 77, 94, 0.42); color: #ff8d98; }
 .btn-panic {
   width: 100%; min-height: 54px; font-size: 15px; font-weight: 700;

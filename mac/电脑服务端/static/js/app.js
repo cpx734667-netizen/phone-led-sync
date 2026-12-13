@@ -556,6 +556,13 @@
     $('db-dur-val').textContent = `${f.downbeat.durationMs} ms`;
     $('preview').checked = !!f.preview;
 
+    const black = s.screen === 'black';
+    const screenBtn = $('btn-screen');
+    if (screenBtn) {
+      screenBtn.textContent = black ? '唤醒全部屏幕' : '全部熄屏（防烧屏）';
+      screenBtn.classList.toggle('is-on', black);
+    }
+
     const brightCount = s.devices.filter((d) => d.online && d.brightness).length;
     const online = s.devices.filter((d) => d.online).length;
     $('bright-hint').textContent = `亮度分级 ${brightCount}/${online} 台，其余为开关模式`;
@@ -824,6 +831,14 @@
     });
     $('btn-panic').addEventListener('click', () => {
       cmd('panic').then(() => toast('已急停：全部闪光关闭')).catch((e) => toast(e.message, true));
+    });
+
+    // 熄屏防烧屏：只切屏幕状态，不动节拍和手电筒
+    $('btn-screen').addEventListener('click', () => {
+      const next = (S.state?.screen === 'black') ? 'awake' : 'black';
+      cmd('screen.mode', { mode: next })
+        .then(() => toast(next === 'black' ? '已让全部从机熄屏（手电筒照常）' : '已唤醒全部屏幕'))
+        .catch((e) => toast(e.message, true));
     });
 
     // 预设

@@ -17,6 +17,7 @@ IOS_SDK="$DEV_DIR/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk"
 SIM_SDK="$DEV_DIR/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk"
 TARGET_IOS="15.0"
 APP_NAME="LedSlave"
+APP_VERSION="1.1.0"
 BUNDLE="LedSlave.app"
 OUT="$ROOT/build"
 
@@ -79,8 +80,8 @@ if [ "$WHAT" = "all" ] || [ "$WHAT" = "ipa" ]; then
     codesign --force --sign - "$OUT/device/$BUNDLE" >/dev/null 2>&1 || true
 
     cp -R "$OUT/device/$BUNDLE" "$OUT/Payload/"
-    rm -rf "$OUT/闪灯从机-iOS-v1.0.0.ipa"
-    (cd "$OUT" && zip -qry "闪灯从机-iOS-v1.0.0.ipa" Payload)
-    echo "ipa：$OUT/闪灯从机-iOS-v1.0.0.ipa"
-    ls -lh "$OUT/闪灯从机-iOS-v1.0.0.ipa"
+    rm -rf "$OUT/闪灯从机-iOS-v${APP_VERSION}.ipa"
+    (cd "$OUT" && zip -qry "闪灯从机-iOS-v${APP_VERSION}.ipa" Payload)
+    echo "ipa：$OUT/闪灯从机-iOS-v${APP_VERSION}.ipa"
+    ls -lh "$OUT/闪灯从机-iOS-v${APP_VERSION}.ipa"
 fi
