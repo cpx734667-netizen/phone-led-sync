@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+._*
+
+# Python
+__pycache__/
+*.pyc
+
+# 运行期状态（各自机器不同，不入库）
+mac/电脑服务端/data/*.json
+mac/电脑服务端/*.log
+mac/电脑服务端/*.err
+
+# iOS 构建产物（ipa 在 ios/dist 里单独保留）
+ios/build/
