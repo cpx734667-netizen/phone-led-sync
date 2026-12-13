@@ -28,6 +28,15 @@ iPhone 从机（iOS 27 模拟器，同一份源码编出来的包）：
 
 <img src="docs/ios-app.png" width="320" alt="iPhone 从机">
 
+## 下载
+
+不想读源码的话，直接去 [Releases](https://github.com/cpx734667-netizen/phone-led-sync/releases)：
+
+| 文件 | 给谁用 |
+| --- | --- |
+| `phone-led-sync-mac-v1.0.0.zip` | Mac 总控端，解压后双击「手机LED总控.app」或 `启动服务端.command` |
+| `LedSlave-iOS-v1.0.0.ipa` | iPhone 从机，需用 Sideloadly 等工具自己的 Apple ID 重签（见下） |
+
 ## 仓库内容
 
 | 目录 | 内容 |
@@ -47,7 +56,7 @@ cd mac/电脑服务端
 python3 main.py --port 8765
 ```
 
-或者直接双击 `mac/手机LED总控.app`（要先把图标拖到桌面，见 [mac/README-mac.md](mac/README-mac.md)），
+或者下载 Release 里的 Mac 包，直接双击 `mac/手机LED总控.app`（要先把图标拖到桌面，见 [mac/README-mac.md](mac/README-mac.md)），
 它会自动开面板。终端会打印本机地址，例如：
 
 ```
@@ -58,7 +67,7 @@ python3 main.py --port 8765
 
 ### 2. iPhone
 
-`ios/dist/闪灯从机-iOS-v1.0.0.ipa` 是**未签名**的包，用你自己的 Apple ID 重签后安装：
+`LedSlave-iOS-v1.0.0.ipa`（在 [Releases](https://github.com/cpx734667-netizen/phone-led-sync/releases) 或 `ios/dist/`）是**未签名**的包，用你自己的 Apple ID 重签后安装：
 
 1. 电脑装 [Sideloadly](https://sideloadly.io)，iPhone 插线并信任电脑；
 2. 把 ipa 拖进去，填 Apple ID，点 Start；
