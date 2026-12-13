@@ -3,7 +3,12 @@ import UIKit
 
 @main
 struct LedSlaveApp: App {
-    @StateObject private var model = AppModel()
+    @StateObject private var model: AppModel
+
+    init() {
+        CrashGuard.install()
+        _model = StateObject(wrappedValue: AppModel())
+    }
 
     var body: some Scene {
         WindowGroup {

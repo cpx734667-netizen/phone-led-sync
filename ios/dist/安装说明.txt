@@ -1,12 +1,12 @@
-闪灯从机 · iPhone 版（iOS）安装说明  v1.1.0
+闪灯从机 · iPhone 版（iOS）安装说明  v1.1.1
 ====================================
 
 文件
 ----
-闪灯从机-iOS-v1.1.0.ipa    未签名的 ipa，用你自己的 Apple ID 重签后安装
+闪灯从机-iOS-v1.1.1.ipa    未签名的 ipa，用你自己的 Apple ID 重签后安装
 README-ios.md                完整说明（源码、构建、排查）
 
-v1.1.0 新增
+v1.1.1 新增
 -----------
 · 主控「全部熄屏（防烧屏）」一键下发：手机铺黑 + 亮度归零，连接和手电筒照常
 · 黑屏时点一下屏幕临时点亮 8 秒，之后自动熄回
@@ -22,7 +22,7 @@ iOS 只允许「有签名的 App」安装，所以要用 Sideloadly / AltStore �
 --------------------------
 1. 电脑装 Sideloadly：https://sideloadly.io
 2. iPhone 用数据线连电脑，信任这台电脑
-3. 把 闪灯从机-iOS-v1.1.0.ipa 拖进 Sideloadly
+3. 把 闪灯从机-iOS-v1.1.1.ipa 拖进 Sideloadly
 4. Apple ID 填自己的（免费账号就行），点 Start
 5. iPhone：设置 → 通用 → VPN与设备管理 → 信任你的开发者证书
 6. 打开「闪灯从机」
@@ -52,6 +52,18 @@ iOS 只允许「有签名的 App」安装，所以要用 Sideloadly / AltStore �
 
 文件校验
 --------
-SHA-256：169f6419c4eca009cebbee00cf8c3c0884eb0e033114d08c63c53c9a89608b1c
-大小：193 KB    包名：com.ledsync.slave.ios    版本 1.1.0（build 2）
+SHA-256：be3591f935dd10b38e185bc477d9ecab2202b79102739374384df11b349febeb
+大小：193 KB    包名：com.ledsync.slave.ios    版本 1.1.1（build 3）
 支持：iOS 15.0 及以上（iPhone 7 及以后）  arm64
+
+装了打不开 / 一开就闪退？
+------------------------
+先确认安装方式：ipa 必须用 Sideloadly / AltStore **重签**后安装，
+直接把 ipa 拖进 iPhone（或用“描述文件”之类）装不上，就算装上了也会立刻被系统杀掉。
+装完还要：设置 → 通用 → VPN与设备管理 → 信任你的开发者证书。
+
+还是闪退，把这两样发出来就能定位：
+1. App 崩溃日志：设置 → 隐私与安全性 → 分析与改进 → 分析数据 →
+   搜索 “LedSlave”，把最新那份（或以 .ips 结尾的）发出来；
+2. App 自己的日志：「文件」App → 我的 iPhone → 闪灯从机 → ledsync-crash.log
+   （里面会写启动时的 iOS 版本、机型；只有 launch 没有 running 说明是启动阶段被系统杀掉）。

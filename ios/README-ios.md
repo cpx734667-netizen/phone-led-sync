@@ -14,8 +14,8 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `dist/闪灯从机-iOS-v1.1.0.ipa` | **未签名的 ipa**，用 Sideloadly / AltStore 之类工具用自己的 Apple ID 重签安装 |
-| `build/闪灯从机-iOS-v1.1.0.ipa` | 同上（构建产物） |
+| `dist/闪灯从机-iOS-v1.1.1.ipa` | **未签名的 ipa**，用 Sideloadly / AltStore 之类工具用自己的 Apple ID 重签安装 |
+| `build/闪灯从机-iOS-v1.1.1.ipa` | 同上（构建产物） |
 | `Sources/` | 全部 Swift 源码（约 1400 行，无第三方依赖） |
 | `Resources/Info.plist` | 权限、后台音频、ATS 等配置 |
 | `build.sh` | 一条命令编译模拟器版 / 真机版并打包 ipa |
@@ -28,7 +28,7 @@ ipa 没有苹果开发者签名（这台机器没有开发者证书），需要�
 ### A. Sideloadly（Windows / macOS 都有，最省事）
 
 1. 下载 <https://sideloadly.io>，iPhone 插数据线连电脑；
-2. 把 `闪灯从机-iOS-v1.1.0.ipa` 拖进窗口，填自己的 Apple ID；
+2. 把 `闪灯从机-iOS-v1.1.1.ipa` 拖进窗口，填自己的 Apple ID；
 3. 点 Start，等它重签并安装；
 4. iPhone 上：设置 → 通用 → VPN与设备管理 → 信任你的开发者证书；
 5. 免费 Apple ID 签的 App **7 天过期**，过期后重新点一次 Start 即可（不用卸载）。
@@ -128,6 +128,26 @@ cd ledsync-ios
 > （同一份 `WsClient / Clock / FlashScheduler`）。这台机器当时被别的程序占满，模拟器反复安装超时，
 > 所以**没能在模拟器里把「点按钮 → 显示已连接」这一步完整复跑**；装到真机后如果连不上，
 > 先看 App 内日志（它会写进沙盒 `Documents/ledsync.log`）。
+
+## 装上一打开就闪退？
+
+按顺序排查（90% 是安装方式的问题，不是 App 的问题）：
+
+1. **必须重签**：ipa 是未签名的，直接用 AirDrop/文件 App 拖进去装不上；
+   要用 Sideloadly / AltStore 用自己的 Apple ID 签一次。
+2. **必须信任证书**：设置 → 通用 → VPN与设备管理 → 信任你的开发者证书，不信任就会一点开就退。
+3. **证书过期**：免费账号 7 天，到期后 App 会一开就闪退，重新点一次 Sideloadly Start 覆盖安装即可。
+4. 系统版本：要求 iOS 15.0 及以上。
+
+还是闪退的话，App 会把现场写到沙盒里，取出来一看就知道：
+
+- App 内日志：`Documents/ledsync.log`
+- 崩溃日志：`Documents/ledsync-crash.log`（启动时记 iOS 版本/机型；只有 `launch` 没有 `running`
+  说明是在启动阶段被系统干掉的——签名/权限问题）
+- 系统崩溃报告：设置 → 隐私与安全性 → 分析与改进 → 分析数据 → 搜 `LedSlave`
+
+取沙盒文件的方法：「文件」App → 我的 iPhone → 闪灯从机；
+或 Mac 上用「访达」→ 设备 → 文件 → 闪灯从机。
 
 ## 现场排查
 

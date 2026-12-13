@@ -17,7 +17,7 @@ IOS_SDK="$DEV_DIR/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk"
 SIM_SDK="$DEV_DIR/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk"
 TARGET_IOS="15.0"
 APP_NAME="LedSlave"
-APP_VERSION="1.1.0"
+APP_VERSION="1.1.1"
 BUNDLE="LedSlave.app"
 OUT="$ROOT/build"
 

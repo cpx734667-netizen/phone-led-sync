@@ -44,7 +44,7 @@ final class AppModel: ObservableObject {
     @Published var deviceId: String = "A01"
     @Published var deviceName: String = ""
 
-    static let version = "1.1.0"
+    static let version = "1.1.1"
 
     private let torch = Torch()
     private var scheduler: FlashScheduler?
@@ -67,11 +67,8 @@ final class AppModel: ObservableObject {
 
     init() {
         UIDevice.current.isBatteryMonitoringEnabled = true
-        let note = torch.probe()
-        torchAvailable = torch.available
-        brightness = torch.brightnessSupported
-        maxLevel = torch.maxLevel
-        torchNote = note
+        // 启动时不碰摄像头：真机上这一步可能触发权限流程，先让界面稳稳起来
+        torchNote = "连接时探测闪光灯"
         scheduler = FlashScheduler(torch: torch) { [weak self] st in
             DispatchQueue.main.async {
                 guard let self = self else { return }
@@ -84,7 +81,7 @@ final class AppModel: ObservableObject {
             }
         }
         loadConfig()
-        log("闪光灯探测：\(note)")
+        log("启动完成，等待连接")
     }
 
     // MARK: - 配置持久化
@@ -124,6 +121,7 @@ final class AppModel: ObservableObject {
             log("参数变更，重新连接")
             teardown()
         }
+        probeTorchIfNeeded()
         active = true
         address = "\(h):\(p)"
         DeviceKeepAlive.shared.start()
@@ -411,6 +409,31 @@ final class AppModel: ObservableObject {
         preview = previewMode
         running = performanceRunning
         scheduler?.setMute(previewMode)
+    }
+
+    // MARK: - 闪光灯能力探测
+
+    /// 手电筒需要相机权限；第一次连接时问一次，拿到权限后再探测硬件。
+    func probeTorchIfNeeded() {
+        let status = AVCaptureDevice.authorizationStatus(for: .video)
+        if status == .notDetermined {
+            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+                DispatchQueue.main.async {
+                    self?.finishProbe(granted: granted)
+                }
+            }
+            return
+        }
+        finishProbe(granted: status == .authorized)
+    }
+
+    private func finishProbe(granted: Bool) {
+        let note = torch.probe()
+        torchAvailable = torch.available
+        brightness = torch.brightnessSupported
+        maxLevel = torch.maxLevel
+        torchNote = granted ? note : "没有相机权限，手电筒不可用"
+        log("闪光灯探测：\(torchNote)")
     }
 
     // MARK: - 熄屏防烧屏
